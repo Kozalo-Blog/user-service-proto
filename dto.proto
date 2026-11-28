@@ -26,9 +26,15 @@ message Location {
 enum ServiceType {
   SERVICE_TYPE_UNSPECIFIED = 0;
   SERVICE_TYPE_TELEGRAM_BOT = 1;
-  SERVICE_TYPE_TELEGRAM_CHANNEL = 2;
+  // Deprecated: channels don't use the service. New services of this type can't be registered.
+  SERVICE_TYPE_TELEGRAM_CHANNEL = 2 [deprecated = true];
   SERVICE_TYPE_WEBSITE = 3;
-  SERVICE_TYPE_APPLICATION = 4;
+  // Deprecated: use one of the specific application types below. New services of this type can't be registered.
+  SERVICE_TYPE_APPLICATION = 4 [deprecated = true];
+  SERVICE_TYPE_ANDROID_APPLICATION = 5;
+  SERVICE_TYPE_IOS_APPLICATION = 6;
+  SERVICE_TYPE_DESKTOP_APPLICATION = 7;
+  SERVICE_TYPE_BACKEND = 8;
 }
 
 message Service {
