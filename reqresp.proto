@@ -34,6 +34,7 @@ message UpdateUserRequest {
 
 message RegistrationRequest {
   ExternalUser user = 1;
+  // Deprecated: the service is identified by its token. Used only by unauthenticated legacy calls.
   Service service = 2;
   google.protobuf.Struct consent_info = 3;
 }
@@ -41,6 +42,14 @@ message RegistrationRequest {
 message RegistrationResponse {
   RegistrationStatus status = 1;
   int64 id = 2;
+}
+
+message ServiceRegistrationResponse {
+  string token = 1;
+}
+
+message ActivateServiceRequest {
+  int64 external_id = 1;
 }
 
 enum RegistrationStatus {

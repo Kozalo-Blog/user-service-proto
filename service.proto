@@ -5,10 +5,21 @@ import "google/protobuf/empty.proto";
 import "dto.proto";
 import "reqresp.proto";
 
+// Authentication: every call except `registerService` must carry the service token
+// in the `authorization: Bearer <token>` metadata entry.
 service UserService {
   rpc get(GetUserRequest) returns (User);
   rpc getMany(GetUsersRequest) returns (GetUsersResponse);
   rpc register(RegistrationRequest) returns (RegistrationResponse);
   rpc update(UpdateUserRequest) returns (google.protobuf.Empty);
   rpc activatePremium(ActivatePremiumRequest) returns (ActivatePremiumResponse);
+
+  // Registers a new service or issues a new token for an existing one (the old token stops working).
+  // Requires the `x-tenant-key` metadata entry. The token is returned only once: store it securely.
+  rpc registerService(Service) returns (ServiceRegistrationResponse);
+
+  // Links a user, who has already registered with another service of the same id space
+  // (e.g. another Telegram bot), to the calling service. Call it when `get` returns NOT_FOUND.
+  // Returns NOT_FOUND if the user is unknown to the whole id space: call `register` then.
+  rpc activateService(ActivateServiceRequest) returns (User);
 }
