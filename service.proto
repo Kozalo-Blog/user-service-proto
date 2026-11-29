@@ -29,7 +29,9 @@ service UserService {
 
   // Extends the premium of the user with the given internal id by the chosen period: from the current end date,
   // or from now if the user has never had premium. Returns the new end date, or `updated = false` if there
-  // is no such user.
+  // is no such user. The premium is shared by all the services, so only the services of tenants with the
+  // `activate_premium` permission may call it: the token is required even before it is for the other calls
+  // (UNAUTHENTICATED without it, PERMISSION_DENIED for other tenants).
   rpc activatePremium(ActivatePremiumRequest) returns (ActivatePremiumResponse);
 
   // Registers a new service or issues a new token for an existing one (the old token stops working).
