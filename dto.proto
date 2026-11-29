@@ -31,10 +31,10 @@ enum ServiceType {
   SERVICE_TYPE_WEBSITE = 3;
   // Deprecated: use one of the specific application types below. New services of this type can't be registered.
   SERVICE_TYPE_APPLICATION = 4 [deprecated = true];
-  SERVICE_TYPE_ANDROID_APPLICATION = 5;
-  SERVICE_TYPE_IOS_APPLICATION = 6;
-  SERVICE_TYPE_DESKTOP_APPLICATION = 7;
-  SERVICE_TYPE_BACKEND = 8;
+  SERVICE_TYPE_APPLICATION_ANDROID = 5;
+  SERVICE_TYPE_APPLICATION_IOS = 6;
+  SERVICE_TYPE_APPLICATION_DESKTOP = 7;
+  SERVICE_TYPE_APPLICATION_BACKEND = 8;
 }
 
 message Service {
