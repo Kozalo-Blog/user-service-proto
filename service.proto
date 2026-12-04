@@ -36,6 +36,8 @@ service UserService {
 
   // Registers a new service or issues a new token for an existing one (the old token stops working).
   // Requires the `x-tenant-key` metadata entry. The token is returned only once: store it securely.
+  // The id issuer is set once, when the service is created: a later call with another issuer gives FAILED_PRECONDITION.
+  // A Telegram bot can't have its own ids (INVALID_ARGUMENT).
   rpc registerService(Service) returns (ServiceRegistrationResponse);
 
   // Links a user, who has already registered with another service of the same id space

@@ -37,7 +37,19 @@ enum ServiceType {
   SERVICE_TYPE_APPLICATION_BACKEND = 8;
 }
 
+// Who issues the external ids of a service's users. Services with the same issuer, other than
+// ID_ISSUER_OWN, share their users: the same external id means the same person for all of them.
+enum IdIssuer {
+  // The default of the service type: ID_ISSUER_TELEGRAM for SERVICE_TYPE_TELEGRAM_BOT, ID_ISSUER_OWN for the rest.
+  ID_ISSUER_UNSPECIFIED = 0;
+  // The service assigns the ids itself: its users are its own.
+  ID_ISSUER_OWN = 1;
+  // Telegram user ids: Telegram bots, and websites or applications that log users in with Telegram.
+  ID_ISSUER_TELEGRAM = 2;
+}
+
 message Service {
   string name = 1;
   ServiceType kind = 2;
+  IdIssuer id_issuer = 3;
 }
