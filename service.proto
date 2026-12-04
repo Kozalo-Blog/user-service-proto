@@ -5,10 +5,43 @@ import "google/protobuf/empty.proto";
 import "dto.proto";
 import "reqresp.proto";
 
+// Authentication: every call except `registerService` must carry the service token
+// in the `authorization: Bearer <token>` metadata entry.
 service UserService {
+  // Returns a user by the internal id, or by the external one (e.g. a Telegram user id) when `by_external_id` is set.
+  // An external id is looked up only among the users linked to the calling service.
+  // Returns NOT_FOUND if there is no such user (for an external id: try `activateService`, then `register`).
   rpc get(GetUserRequest) returns (User);
+
+  // Batch version of `get`. The result is keyed by the requested ids; ids that aren't found are simply absent.
+  // `fields` limits the returned fields (e.g. `options.language_code`); the internal `id` is always returned.
   rpc getMany(GetUsersRequest) returns (GetUsersResponse);
+
+  // Registers the user with the calling service and returns their internal id.
+  // CREATED: a new user was created. ALREADY_PRESENT: the user is already known, either to this service or to
+  // another one of the same id space (e.g. another Telegram bot); in the latter case they're linked to this service.
+  // `consent_info` is required unless the user is already linked to this service (INVALID_ARGUMENT otherwise).
   rpc register(RegistrationRequest) returns (RegistrationResponse);
+
+  // Changes one option of the user with the given internal id: the language (a two-letter code)
+  // or the location (latitude in [-90, 90], longitude in [-180, 180]). Invalid values give INVALID_ARGUMENT.
   rpc update(UpdateUserRequest) returns (google.protobuf.Empty);
+
+  // Extends the premium of the user with the given internal id by the chosen period: from the current end date,
+  // or from now if the user has never had premium. Returns the new end date, or `updated = false` if there
+  // is no such user. The premium is shared by all the services, so only the services of tenants with the
+  // `activate_premium` permission may call it: the token is required even before it is for the other calls
+  // (UNAUTHENTICATED without it, PERMISSION_DENIED for other tenants).
   rpc activatePremium(ActivatePremiumRequest) returns (ActivatePremiumResponse);
+
+  // Registers a new service or issues a new token for an existing one (the old token stops working).
+  // Requires the `x-tenant-key` metadata entry. The token is returned only once: store it securely.
+  // The id issuer is set once, when the service is created: a later call with another issuer gives FAILED_PRECONDITION.
+  // A Telegram bot can't have its own ids (INVALID_ARGUMENT).
+  rpc registerService(Service) returns (ServiceRegistrationResponse);
+
+  // Links a user, who has already registered with another service of the same id space
+  // (e.g. another Telegram bot), to the calling service. Call it when `get` returns NOT_FOUND.
+  // Returns NOT_FOUND if the user is unknown to the whole id space: call `register` then.
+  rpc activateService(ActivateServiceRequest) returns (User);
 }

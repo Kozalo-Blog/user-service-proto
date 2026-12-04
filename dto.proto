@@ -26,12 +26,30 @@ message Location {
 enum ServiceType {
   SERVICE_TYPE_UNSPECIFIED = 0;
   SERVICE_TYPE_TELEGRAM_BOT = 1;
-  SERVICE_TYPE_TELEGRAM_CHANNEL = 2;
+  // Deprecated: channels don't use the service. New services of this type can't be registered.
+  SERVICE_TYPE_TELEGRAM_CHANNEL = 2 [deprecated = true];
   SERVICE_TYPE_WEBSITE = 3;
-  SERVICE_TYPE_APPLICATION = 4;
+  // Deprecated: use one of the specific application types below. New services of this type can't be registered.
+  SERVICE_TYPE_APPLICATION = 4 [deprecated = true];
+  SERVICE_TYPE_APPLICATION_ANDROID = 5;
+  SERVICE_TYPE_APPLICATION_IOS = 6;
+  SERVICE_TYPE_APPLICATION_DESKTOP = 7;
+  SERVICE_TYPE_APPLICATION_BACKEND = 8;
+}
+
+// Who issues the external ids of a service's users. Services with the same issuer, other than
+// ID_ISSUER_OWN, share their users: the same external id means the same person for all of them.
+enum IdIssuer {
+  // The default of the service type: ID_ISSUER_TELEGRAM for SERVICE_TYPE_TELEGRAM_BOT, ID_ISSUER_OWN for the rest.
+  ID_ISSUER_UNSPECIFIED = 0;
+  // The service assigns the ids itself: its users are its own.
+  ID_ISSUER_OWN = 1;
+  // Telegram user ids: Telegram bots, and websites or applications that log users in with Telegram.
+  ID_ISSUER_TELEGRAM = 2;
 }
 
 message Service {
   string name = 1;
   ServiceType kind = 2;
+  IdIssuer id_issuer = 3;
 }
